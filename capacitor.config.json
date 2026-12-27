@@ -1,0 +1,7 @@
+{
+  "appId": "com.yourname.tinygods",
+  "appName": "Tiny Gods",
+  "webDir": "www",
+  "backgroundColor": "#0d1317",
+  "android": { "allowMixedContent": false }
+}

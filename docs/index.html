@@ -46,7 +46,7 @@ footer{color:var(--dim);font-size:12px;padding-bottom:30px}
 <header><div class="wrap"><h1>Khian's Game Store</h1><span id="count">2 games</span></div></header>
 <div class="wrap"><main>
 
-  <div class="slot" id="slotTop">Banner ad slot. Your banner goes here.</div>
+  <div class="slot" id="slotTop" hidden></div>
 
   <article class="card" id="g-gods">
     <img class="art" src="tiny-gods-card.jpg" alt="Tiny Gods: pixel art villages, a castle, a river, a volcano and folk of different races" width="840" height="473">
@@ -62,7 +62,7 @@ footer{color:var(--dim);font-size:12px;padding-bottom:30px}
     </div>
   </article>
 
-  <div class="slot" id="slotMid">Banner ad slot. Your banner goes here.</div>
+  <div class="slot" id="slotMid" hidden></div>
 
   <article class="card" id="g-town">
     <img class="art" src="tiny-town-card.jpg" alt="Tiny Town: a small pixel-art settlement with tents, a farm, forest and villagers" width="840" height="472">
@@ -86,7 +86,7 @@ footer{color:var(--dim);font-size:12px;padding-bottom:30px}
     </ul>
   </section>
 
-  <div class="slot" id="slotBottom">Banner ad slot. Your banner goes here.</div>
+  <div class="slot" id="slotBottom" hidden></div>
   <footer>Android only. Your phone may warn about installing an app from outside the Play Store. That is normal. The Google Play buttons switch on once the apps are in the store.</footer>
 </main></div>
 <script>
@@ -99,7 +99,7 @@ var STORE = { playGods: '', playTown: '' };
 Object.keys(BANNERS).forEach(function (id) {
   var b = BANNERS[id], el = document.getElementById(id);
   if (!b || !el) return;
-  el.innerHTML = '';
+  el.hidden = false; el.innerHTML = '';
   var a = document.createElement('a'); a.href = b.href; a.target = '_blank'; a.rel = 'noopener sponsored';
   var im = document.createElement('img'); im.src = b.img; im.alt = b.alt || 'Advertisement';
   a.appendChild(im); el.appendChild(a); el.style.border = '0'; el.style.padding = '0';

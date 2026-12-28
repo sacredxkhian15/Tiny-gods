@@ -49,3 +49,16 @@ This APK is for testing and for friends. Google Play needs a signed release bund
 
 ## Tiny Town as a second app
 Copy everything in `extra/tiny-town/` into `www/` (replace the files) and change `appId` and `appName` in `capacitor.config.json`. It shows the banner ad only.
+
+## Where the AdMob App ID goes (android/app/src/main/AndroidManifest.xml)
+Inside `<application ...>` just before `</application>`:
+
+    <meta-data
+        android:name="com.google.android.gms.ads.APPLICATION_ID"
+        android:value="ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY"/>   <!-- PASTE YOUR APP ID (with the ~) -->
+
+`scripts/add_app_id.py` inserts this automatically from the `ADMOB_APP_ID` variable (default is Google's test app ID).
+iOS: Info.plist key `GADApplicationIdentifier` (string = your App ID).
+
+## Test vs real ads
+`www/ads.js` has `LIVE: false` = Google test units + `isTesting: true`. Paste real unit IDs in the `live` block (marked PASTE), then set `LIVE: true` for release.

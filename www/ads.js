@@ -8,12 +8,12 @@
   var CFG = {
     // true  = your REAL ad units below (this build earns money). false = Google's test ads.
     // Never tap your own ads: Google can ban the account. Set false while you test by tapping around.
-    LIVE: true,
-    appId: 'ca-app-pub-9195994664720455~REPLACE_WITH_YOUR_APP_ID', // goes in AndroidManifest.xml, see README
+    LIVE: false, // <-- TEST MODE (isTesting: true). Change to true ONLY for the release build.
+    appId: 'ca-app-pub-9195994664720455~REPLACE_WITH_YOUR_APP_ID', // PASTE YOUR APP ID (with the ~) HERE and in AndroidManifest.xml (see README)
     live: {
-      banner: 'ca-app-pub-9195994664720455/8140182492',
+      banner: 'ca-app-pub-9195994664720455/8140182492', // <-- PASTE REAL BANNER Ad Unit ID (with the /)
       rewarded: 'ca-app-pub-9195994664720455/4090381609', // your video ad unit
-      interstitial: 'ca-app-pub-9195994664720455/4145097169' // your interstitial ad unit, used for the timed ad breaks
+      interstitial: 'ca-app-pub-9195994664720455/4145097169' // <-- PASTE REAL INTERSTITIAL Ad Unit ID (with the /) // your interstitial ad unit, used for the timed ad breaks
     },
     test: { // Google's public sample ad units
       banner: 'ca-app-pub-3940256099942544/6300978111',
@@ -91,7 +91,7 @@
         AdMob.addListener('onRewardedVideoAdDismissed', function () { done(got); }),
         AdMob.addListener('onRewardedVideoAdFailedToLoad', function () { done(false); }),
         AdMob.addListener('onRewardedVideoAdFailedToShow', function () { done(false); })
-      ]).then(function (h) { hs = h; return AdMob.prepareRewardVideoAd({ adId: ids.rewarded }); })
+      ]).then(function (h) { hs = h; return AdMob.prepareRewardVideoAd({ adId: ids.rewarded, isTesting: !CFG.LIVE }); })
         .then(function () { return AdMob.showRewardVideoAd(); }).catch(function () { done(false); });
     });
   }
@@ -103,7 +103,7 @@
         AdMob.addListener('onInterstitialAdDismissed', function () { done(true); }),
         AdMob.addListener('onInterstitialAdFailedToLoad', function () { done(false); }),
         AdMob.addListener('onInterstitialAdFailedToShow', function () { done(false); })
-      ]).then(function (h) { hs = h; return AdMob.prepareInterstitial({ adId: ids.interstitial || CFG.test.interstitial }); })
+      ]).then(function (h) { hs = h; return AdMob.prepareInterstitial({ adId: ids.interstitial || CFG.test.interstitial, isTesting: !CFG.LIVE }); })
         .then(function () { return AdMob.showInterstitial(); }).catch(function () { done(false); });
     });
   }
@@ -117,10 +117,10 @@
   function init() {
     if (ready) return; ready = true;
     if (AdMob) {
-      AdMob.initialize({ initializeForTesting: !CFG.LIVE }).then(function () {
+      AdMob.initialize({ initializeForTesting: !CFG.LIVE }) /* isTesting handled per ad below */.then(function () {
         AdMob.addListener('bannerAdSizeChanged', function (info) { document.documentElement.style.setProperty('--banner-h', (info && info.height ? info.height : 50) + 'px'); });
         document.documentElement.style.setProperty('--banner-h', '56px');
-        return AdMob.showBanner({ adId: ids.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0 });
+        return AdMob.showBanner({ adId: ids.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: !CFG.LIVE });
       }).catch(function () { document.documentElement.style.setProperty('--banner-h', '0px'); });
     } else {
       var b = document.createElement('div'); b.id = 'tgbanner'; b.textContent = 'Banner ad slot (AdMob banner in the app)';

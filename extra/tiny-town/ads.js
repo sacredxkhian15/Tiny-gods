@@ -8,11 +8,11 @@
   var CFG = {
     // true  = your REAL ad units below (this build earns money). false = Google's test ads.
     // Never tap your own ads: Google can ban the account. Set false while you test by tapping around.
-    LIVE: false, // <-- TEST MODE (isTesting: true). Change to true ONLY for the release build.
-    appId: 'ca-app-pub-9195994664720455~REPLACE_WITH_YOUR_APP_ID', // PASTE YOUR APP ID (with the ~) HERE and in AndroidManifest.xml (see README)
+    LIVE: true, // true = REAL ads. Set false for Google test ads (isTesting: true) while testing.
+    appId: 'ca-app-pub-9195994664720455~2088945311', // PASTE YOUR APP ID (with the ~) HERE and in AndroidManifest.xml (see README)
     live: {
       banner: 'ca-app-pub-9195994664720455/8140182492', // <-- PASTE REAL BANNER Ad Unit ID (with the /)
-      rewarded: 'ca-app-pub-9195994664720455/4090381609', // your video ad unit
+      rewarded: 'ca-app-pub-9195994664720455/4279084252', // your video ad unit
       interstitial: 'ca-app-pub-9195994664720455/4145097169' // <-- PASTE REAL INTERSTITIAL Ad Unit ID (with the /) // your interstitial ad unit, used for the timed ad breaks
     },
     test: { // Google's public sample ad units

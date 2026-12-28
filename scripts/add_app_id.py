@@ -1,5 +1,5 @@
 import os, re
-app_id = os.environ.get("ADMOB_APP_ID") or "ca-app-pub-3940256099942544~3347511713"  # Google's test app id
+app_id = os.environ.get("ADMOB_APP_ID") or "ca-app-pub-9195994664720455~2088945311"  # your AdMob app id
 p = "android/app/src/main/AndroidManifest.xml"
 s = open(p, encoding="utf-8").read()
 if "com.google.android.gms.ads.APPLICATION_ID" not in s:

@@ -2,93 +2,115 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tiny Gods</title>
-<meta name="claude:search" content="Landing page for Tiny Gods, a pixel art god game for phones where you spawn people and animals on a tiny island, watch realms grow and go to war, and cause disasters or plagues. Has screenshots, a list of what you can do, an Android download link. Also called a world sandbox or god simulator, like WorldBox.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khian's Game Store</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="Khian's Game Store, a Play Store style hub for a small set of pixel-art god sandbox games: Tiny Gods and Tiny Town. Browse game cards with screenshots, download the Android app, and see the Get it on Google Play button. Dark pixel look with banner ad slots.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
-:root{
-  /* plain black and white, normal system text */
-  --bg:#ffffff; --panel:#f3f3f3; --line:#111111; --ink:#111111; --mute:#555555; --gold:#111111; --green:#111111; --red:#111111;
-  --px:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-  --body:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-  color-scheme:light;
-}
+/* Layout: sticky store header, featured game, then a list of game cards, banner slots between them. Same dark pixel look as Tiny Gods. */
+:root{--bg:#0d1317;--panel:#151d24;--panel2:#1c2731;--line:#2b3a46;--fg:#e8eef2;--dim:#93a5b1;--accent:#f0b44c;--good:#69c95f;--font:'Pixelify Sans',ui-monospace,Menlo,Consolas,monospace;color-scheme:dark}
 *{box-sizing:border-box}
-html{background:#ffffff}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.wrap{max-width:720px;margin:0 auto;padding-block:28px 56px}
-h1,h2{font-family:var(--px);font-weight:800;margin:0;text-wrap:balance}
-h1{font-size:clamp(40px,11vw,60px);line-height:1;letter-spacing:-.01em}
-h2{font-size:24px;margin:44px 0 10px}
-p{margin:0 0 14px}
-.tag{font-size:17px;color:var(--ink);margin:12px 0 22px;max-width:34ch}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:2px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-family:var(--px);font-size:16px;font-weight:600;border-radius:6px}
-.btn.main{border-color:#111;background:#111;color:#fff}
-.btn:focus-visible{outline:3px solid #111;outline-offset:2px}
-.small{font-size:13px;color:var(--mute)}
-figure{margin:22px 0;padding:0}
-figure img{display:block;width:100%;max-width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;border:1px solid #111;border-radius:4px}
-figcaption{font-size:13px;color:var(--mute);margin-top:6px}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:18px 0}
-.shots figure{margin:0}
-ul.l{list-style:none;padding:0;margin:0}
-ul.l li{padding:9px 0;border-bottom:1px solid #ddd;display:grid;grid-template-columns:7.5em 1fr;gap:10px}
-ul.l b{font-family:var(--px);font-weight:700;font-size:16px}
-.note{border:1px solid #111;background:var(--panel);padding:12px 14px;border-radius:4px;margin:14px 0}
-.note b{font-weight:700}
-footer{margin-top:48px;padding-top:16px;border-top:1px solid #ddd;color:var(--mute);font-size:13px}
-@media (max-width:420px){ul.l li{grid-template-columns:1fr;gap:0}}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+h1{margin:0;font-size:20px;color:var(--accent);font-weight:600}
+header span{color:var(--dim);font-size:13px}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:4px;border:1px solid var(--line);background:var(--panel2);text-decoration:none;font:inherit;color:var(--fg);cursor:pointer}
+.btn.go{border-color:var(--accent);background:#3a2f17;color:var(--accent)}
+.btn[aria-disabled="true"]{opacity:.55;cursor:default}
+main{padding-block:16px 40px;display:grid;gap:16px}
+.slot{display:flex;align-items:center;justify-content:center;min-height:64px;border:1px dashed var(--line);border-radius:4px;color:var(--dim);font-size:12px;text-align:center;padding:8px;background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(255,255,255,.02) 8px 16px)}
+.slot img{max-width:100%;display:block;height:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:grid}
+.card img.art{width:100%;height:auto;display:block;image-rendering:pixelated}
+.card .in{padding:12px 14px 14px;display:grid;gap:8px}
+.card h2{margin:0;font-size:19px;font-weight:600}
+.card p{margin:0;color:var(--dim);font-size:14px;line-height:1.45}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;padding:1px 7px;border:1px solid var(--line);border-radius:3px;background:var(--panel2);color:var(--dim)}
+.tag.ad{color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.how{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.how h3{margin:0 0 6px;font-size:15px;color:var(--accent)}
+.how ul{margin:0;padding-left:18px;color:var(--dim);font-size:13px;line-height:1.5}
+.how li{margin:2px 0}
+footer{color:var(--dim);font-size:12px;padding-bottom:30px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<header><div class="wrap"><h1>Khian's Game Store</h1><span id="count">2 games</span></div></header>
+<div class="wrap"><main>
 
-<h1>Tiny Gods</h1>
-<p class="tag">You're the god. Drop some people on an island and see what they do with it.</p>
-<div class="btns">
-  <a class="btn main" href="https://github.com/sacredxkhian15/Tiny-gods/releases/download/latest/Tiny-Gods.apk">Download for Android</a>
-</div>
-<p class="small">Free. Android only for now.</p>
+  <div class="slot" id="slotTop">Banner ad slot. Your banner goes here.</div>
 
-<figure>
-  <img src="shot-world.jpg" alt="Tiny Gods on a phone: pixel towns with houses and people, several realms with colored borders">
-  <figcaption>Year 22. Eight realms, four wars. I only placed a few people at the start.</figcaption>
-</figure>
+  <article class="card" id="g-gods">
+    <img class="art" src="tiny-gods-card.jpg" alt="Tiny Gods: pixel art villages, a castle, a river, a volcano and folk of different races" width="840" height="473">
+    <div class="in">
+      <h2>Tiny Gods</h2>
+      <div class="tags"><span class="tag">God sandbox</span><span class="tag">Pixel art</span><span class="tag">Kingdoms and wars</span><span class="tag ad">Free with ads</span></div>
+      <p>Paint land, spawn folk and watch villages grow into kingdoms through 15 ages, with laws, trade, plagues and disasters. You start as a human-only god. Watch an ad to unlock other races, a few big powers and the higher ages.</p>
+      <div class="row">
+        <a class="btn go" href="https://github.com/sacredxkhian15/Tiny-gods/releases/download/latest/Tiny-Gods.apk" rel="noopener">Download for Android</a>
+        <a class="btn" href="tiny-gods/">About the game</a>
+        <a class="btn" aria-disabled="true" id="playGods" href="#" data-store="">Google Play (soon)</a>
+      </div>
+    </div>
+  </article>
 
-<h2>What is it</h2>
-<p>It's a small world sandbox. You place humans, elves, dwarves, orcs and other folk on a pixel island. They found towns, chop wood, build houses, have kids and pick kings. Then they go to war with each other. You mostly just watch, and poke at it when you get bored.</p>
-<p>It's made for phones and runs fine on a cheap one.</p>
+  <div class="slot" id="slotMid">Banner ad slot. Your banner goes here.</div>
 
-<h2>What you can do</h2>
-<ul class="l">
-  <li><b>Life</b><span>Spawn humans, elves, dwarves, orcs, goblins and halflings. Also sheep, deer, wolves, bears, rats, hamsters, dragons, fish and sharks.</span></li>
-  <li><b>Land</b><span>Paint the ground yourself. Grass, forest, mountains, water.</span></li>
-  <li><b>Doom</b><span>Meteors, lightning, fire, quakes, tornadoes and floods. For when a realm gets too comfy.</span></li>
-  <li><b>Plague</b><span>Mushroom spores, a brain parasite, and meat that splits in two when you cut it. There's also a cure for each one and a flamethrower.</span></li>
-  <li><b>Realms</b><span>Kingdoms with their own kings, laws, money and trade. Governments can differ, from democracy to anarchy, and that changes how strong their walls are. They also build ports and boats.</span></li>
-  <li><b>Time</b><span>Seasons come and go. Every 10 years a realm moves up an age, from cave days toward spaceships.</span></li>
-</ul>
+  <article class="card" id="g-town">
+    <img class="art" src="tiny-town-card.jpg" alt="Tiny Town: a small pixel-art settlement with tents, a farm, forest and villagers" width="840" height="472">
+    <div class="in">
+      <h2>Tiny Town</h2>
+      <div class="tags"><span class="tag">Town sim</span><span class="tag">Pixel art</span><span class="tag">Friends and love</span></div>
+      <p>One small town, shown close up. Folk work, eat, make friends, fall in love, get turned down and have kids. They say over 1,100 casual lines. Use god powers like bless, rain and cupid.</p>
+      <div class="row">
+        <a class="btn" aria-disabled="true" href="#">Android app coming soon</a>
+        <a class="btn" aria-disabled="true" id="playTown" href="#" data-store="">Google Play (soon)</a>
+      </div>
+    </div>
+  </article>
 
-<div class="shots">
-  <figure><img src="shot-doom.jpg" alt="The Doom tab with meteor, lightning, fire, quake, tornado and flood buttons" loading="lazy"><figcaption>The Doom tab.</figcaption></figure>
-  <figure><img src="shot-stats.jpg" alt="World stats screen listing the richest realms and how many of each species are alive" loading="lazy"><figcaption>Stats. Avenshire is rich and everyone knows it.</figcaption></figure>
-</div>
+  <section class="how">
+    <h3>How the ads work in Tiny Gods</h3>
+    <ul>
+      <li>A short ad plays every few minutes of play. The wait grows by a minute after each ad.</li>
+      <li>You begin with humans only. Watch one video ad to unlock a race or power for good.</li>
+      <li>The first five ages are free. One ad unlocks the next five, and another unlocks the rest.</li>
+    </ul>
+  </section>
 
-<h2>A few things that happen</h2>
-<p>A king who's greedy lets his nobles get away with stuff. Hungry realms sometimes break their own laws. Two humans with different builds have a kid who's somewhere in between. Wolves eat the deer, then you wonder why the village starves. Mostly I make a mess and watch how it ends.</p>
+  <div class="slot" id="slotBottom">Banner ad slot. Your banner goes here.</div>
+  <footer>Android only. Your phone may warn about installing an app from outside the Play Store. That is normal. The Google Play buttons switch on once the apps are in the store.</footer>
+</main></div>
+<script>
+/* Fill these in. Each banner needs an image file next to this page (or a data: URI) and the link it opens.
+   Example: BANNERS.slotTop = { img: 'my-banner.png', href: 'https://example.com', alt: 'My banner' } */
+var BANNERS = { slotTop: null, slotMid: null, slotBottom: null };
+/* Paste the Google Play links here when the apps are live. */
+var STORE = { playGods: '', playTown: '' };
 
-<h2>Get it</h2>
-<div class="btns">
-  <a class="btn main" href="https://github.com/sacredxkhian15/Tiny-gods/releases/download/latest/Tiny-Gods.apk">Download for Android</a>
-</div>
-<div class="note"><b>About the Android file.</b> It's not on the Play Store yet, so your phone will warn you about installing an unknown app. That's normal for apps outside the store. Allow it once and it installs.</div>
-<p class="small">The app has ads, because that's how I'm paying for this.</p>
-
-<footer>Made by Sacred. Still adding stuff, so tell me what you want in it.</footer>
-</div>
+Object.keys(BANNERS).forEach(function (id) {
+  var b = BANNERS[id], el = document.getElementById(id);
+  if (!b || !el) return;
+  el.innerHTML = '';
+  var a = document.createElement('a'); a.href = b.href; a.target = '_blank'; a.rel = 'noopener sponsored';
+  var im = document.createElement('img'); im.src = b.img; im.alt = b.alt || 'Advertisement';
+  a.appendChild(im); el.appendChild(a); el.style.border = '0'; el.style.padding = '0';
+});
+Object.keys(STORE).forEach(function (id) {
+  var el = document.getElementById(id);
+  if (!el || !STORE[id]) return;
+  el.href = STORE[id]; el.target = '_blank'; el.rel = 'noopener'; el.textContent = 'Get it on Google Play';
+  el.removeAttribute('aria-disabled'); el.classList.add('go');
+});
+Array.prototype.forEach.call(document.querySelectorAll('a[aria-disabled="true"]'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+</script>
 </body>
 </html>

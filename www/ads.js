@@ -8,11 +8,11 @@
   var CFG = {
     // true  = your REAL ad units below (this build earns money). false = Google's test ads.
     // Never tap your own ads: Google can ban the account. Set false while you test by tapping around.
-    LIVE: true, // true = REAL ads. Set false for Google test ads (isTesting: true) while testing.
-    appId: 'ca-app-pub-9195994664720455~2088945311', // PASTE YOUR APP ID (with the ~) HERE and in AndroidManifest.xml (see README)
+    LIVE: false, // <-- TEST MODE (isTesting: true). Change to true ONLY for the release build.
+    appId: 'ca-app-pub-9195994664720455~REPLACE_WITH_YOUR_APP_ID', // PASTE YOUR APP ID (with the ~) HERE and in AndroidManifest.xml (see README)
     live: {
       banner: 'ca-app-pub-9195994664720455/8140182492', // <-- PASTE REAL BANNER Ad Unit ID (with the /)
-      rewarded: 'ca-app-pub-9195994664720455/4279084252', // your video ad unit
+      rewarded: 'ca-app-pub-9195994664720455/4090381609', // your video ad unit
       interstitial: 'ca-app-pub-9195994664720455/4145097169' // <-- PASTE REAL INTERSTITIAL Ad Unit ID (with the /) // your interstitial ad unit, used for the timed ad breaks
     },
     test: { // Google's public sample ad units
@@ -20,17 +20,17 @@
       rewarded: 'ca-app-pub-3940256099942544/5224354917',
       interstitial: 'ca-app-pub-3940256099942544/1033173712'
     },
-    firstAdMinutes: 3,   // first timed ad after this many minutes of play
-    stepMinutes: 1,      // each later gap grows by this much
-    maxMinutes: 8,       // gaps never grow beyond this
-    freeEras: 5,         // Tiny Gods: ages 1-5 free
-    eraTiers: [9, 14],   // each ad tier raises the highest allowed age index (0-based)
+    firstAdMinutes: 10,  // first timed ad after 10 minutes of play
+    minGapMinutes: 11,   // later ads come 11 to 15 minutes apart
+    maxGapMinutes: 15,
+    freeEras: 15,        // all ages are free now
+    eraTiers: [],   // each ad tier raises the highest allowed age index (0-based)
     storageKey: 'tg_ads_v1'
   };
   /* ===== END ===== */
 
   var ids = CFG.LIVE ? CFG.live : CFG.test;
-  var st = { unlocked: {}, shown: 0, tier: 0 };
+  var st = { unlocked: {}, shown: 0, tier: 0, all: 0 };
   try { var raw = localStorage.getItem(CFG.storageKey); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) { }
   function save() { try { localStorage.setItem(CFG.storageKey, JSON.stringify(st)); } catch (e) { } }
 
@@ -40,12 +40,11 @@
 
   /* ---------- locks ---------- */
   var LOCKED = {
-    life: ['elf', 'dwarf', 'orc', 'goblin', 'halfling', 'sheep', 'deer', 'wolf', 'bear', 'rat', 'hamster', 'dragon', 'fish', 'shark'],
-    doom: ['meteor', 'volcano'],
-    plague: ['spore', 'parasite', 'meat']
+    life: ['elf', 'dwarf', 'orc', 'goblin', 'halfling'],
+    doom: ['meteor', 'bolt', 'fire', 'quake', 'tornado', 'flood', 'drought', 'plague', 'smite', 'volcano']
   };
   function key(cat, id) { return cat + ':' + id; }
-  function isLocked(cat, id) { return !!(LOCKED[cat] && LOCKED[cat].indexOf(id) >= 0 && !st.unlocked[key(cat, id)]); }
+  function isLocked(cat, id) { if (st.all) return false; return !!(LOCKED[cat] && LOCKED[cat].indexOf(id) >= 0 && !st.unlocked[key(cat, id)]); }
   function eraCap() { return st.tier === 0 ? CFG.freeEras - 1 : CFG.eraTiers[Math.min(st.tier, CFG.eraTiers.length) - 1]; }
   function nextTierCap() { return st.tier < CFG.eraTiers.length ? CFG.eraTiers[st.tier] : null; }
 
@@ -129,16 +128,31 @@
   }
 
   /* ---------- offers ---------- */
+  function lockedKeys() { var r = []; Object.keys(LOCKED).forEach(function (c) { LOCKED[c].forEach(function (id) { if (!st.unlocked[key(c, id)]) r.push(key(c, id)); }); }); return r; }
   function offer(cat, id, label, done) {
-    var d = modal('<h3>' + label + ' is locked</h3><p>Watch a short video ad to unlock ' + label + ' for good.</p><div class="row"><button id="tgno">Not now</button><button id="tgyes" class="go">Watch ad</button></div>');
+    var left = lockedKeys().length;
+    var d = modal('<h3>' + label + ' is locked</h3><p>Watch a short video ad to unlock it.</p><div class="row"><button id="tgyes" class="go">Watch 1 ad</button><button id="tgall" class="go">Watch all (' + left + ' ads)</button></div><div class="row" style="margin-top:8px"><button id="tgno">Not now</button></div>');
     document.getElementById('tgno').onclick = closeModal;
+    function finish() { hooks.resume(); hooks.refresh(); if (done) done(); }
     document.getElementById('tgyes').onclick = function () {
       closeModal(); hooks.pause();
       rewarded().then(function (ok) {
-        hooks.resume();
-        if (ok) { st.unlocked[key(cat, id)] = 1; save(); hooks.toast(label + ' unlocked.'); hooks.refresh(); if (done) done(); }
-        else hooks.toast('No ad available right now. Try again in a moment.');
+        if (ok) { st.unlocked[key(cat, id)] = 1; save(); hooks.toast(label + ' unlocked.'); finish(); }
+        else { hooks.resume(); hooks.toast('No ad available right now. Try again in a moment.'); }
       });
+    };
+    document.getElementById('tgall').onclick = function () {
+      closeModal(); hooks.pause();
+      var todo = lockedKeys(), n = todo.length, i = 0;
+      function next() {
+        if (!todo.length) { hooks.toast('Everything unlocked.'); finish(); return; }
+        hooks.toast('Ad ' + (++i) + ' of ' + n);
+        rewarded().then(function (ok) {
+          if (!ok) { hooks.toast(i > 1 ? 'Stopped. ' + (i - 1) + ' unlocked, ' + todo.length + ' still locked.' : 'No ad available right now. Try again in a moment.'); finish(); return; }
+          st.unlocked[todo.shift()] = 1; save(); hooks.refresh(); next();
+        });
+      }
+      next();
     };
   }
   function openAges() {
@@ -159,24 +173,20 @@
   }
 
   /* ---------- timed ad breaks ---------- */
-  var played = 0, busy = false;
-  function intervalSec() { return Math.min(CFG.maxMinutes, CFG.firstAdMinutes + st.shown * CFG.stepMinutes) * 60; }
+  var played = 0, busy = false, gap = CFG.firstAdMinutes * 60;
+  function nextGap() { return (CFG.minGapMinutes + Math.random() * (CFG.maxGapMinutes - CFG.minGapMinutes)) * 60; }
   function tick(dt, paused) {
     if (!ready || busy || paused || document.hidden || document.getElementById('tgad')) return;
     played += dt;
-    if (played >= intervalSec()) {
-      busy = true; played = 0; hooks.pause();
-      var d = modal('<h3>Ad break</h3><p>A short ad plays now. Next one comes after ' + Math.min(CFG.maxMinutes, CFG.firstAdMinutes + (st.shown + 1) * CFG.stepMinutes) + ' minutes of play.</p><div class="row"><button id="tgyes" class="go">Continue</button></div>');
-      document.getElementById('tgyes').onclick = function () {
-        closeModal();
-        interstitial().then(function () { st.shown++; save(); hooks.resume(); busy = false; });
-      };
+    if (played >= gap) {
+      busy = true; played = 0; gap = nextGap(); hooks.pause();
+      interstitial().then(function () { st.shown++; save(); hooks.resume(); busy = false; });
     }
   }
 
   window.TGAds = {
     cfg: CFG, hooks: hooks, init: init, isLocked: isLocked, offer: offer, eraCap: eraCap, openAges: openAges, tick: tick,
-    state: st, nextTierCap: nextTierCap, key: key, _reset: function () { st.unlocked = {}; st.shown = 0; st.tier = 0; save(); }
+    state: st, nextTierCap: nextTierCap, key: key, _reset: function () { st.unlocked = {}; st.shown = 0; st.tier = 0; st.all = 0; save(); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

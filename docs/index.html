@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tiny Gods</title>
+<meta name="claude:search" content="Landing page for Tiny Gods, a pixel art god game for phones where you spawn people and animals on a tiny island, watch realms grow and go to war, and cause disasters or plagues. Has screenshots, a list of what you can do, an Android download link. Also called a world sandbox or god simulator, like WorldBox.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  /* plain black and white, normal system text */
+  --bg:#ffffff; --panel:#f3f3f3; --line:#111111; --ink:#111111; --mute:#555555; --gold:#111111; --green:#111111; --red:#111111;
+  --px:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:#ffffff}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:720px;margin:0 auto;padding-block:28px 56px}
+h1,h2{font-family:var(--px);font-weight:800;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,11vw,60px);line-height:1;letter-spacing:-.01em}
+h2{font-size:24px;margin:44px 0 10px}
+p{margin:0 0 14px}
+.tag{font-size:17px;color:var(--ink);margin:12px 0 22px;max-width:34ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:2px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-family:var(--px);font-size:16px;font-weight:600;border-radius:6px}
+.btn.main{border-color:#111;background:#111;color:#fff}
+.btn:focus-visible{outline:3px solid #111;outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}
+figure{margin:22px 0;padding:0}
+figure img{display:block;width:100%;max-width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;border:1px solid #111;border-radius:4px}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:18px 0}
+.shots figure{margin:0}
+ul.l{list-style:none;padding:0;margin:0}
+ul.l li{padding:9px 0;border-bottom:1px solid #ddd;display:grid;grid-template-columns:7.5em 1fr;gap:10px}
+ul.l b{font-family:var(--px);font-weight:700;font-size:16px}
+.note{border:1px solid #111;background:var(--panel);padding:12px 14px;border-radius:4px;margin:14px 0}
+.note b{font-weight:700}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid #ddd;color:var(--mute);font-size:13px}
+@media (max-width:420px){ul.l li{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Tiny Gods</h1>
+<p class="tag">You're the god. Drop some people on an island and see what they do with it.</p>
+<div class="btns">
+  <a class="btn main" href="https://github.com/sacredxkhian15/Tiny-gods/releases/download/latest/Tiny-Gods.apk">Download for Android</a>
+</div>
+<p class="small">Free. Android only for now.</p>
+
+<figure>
+  <img src="shot-world.jpg" alt="Tiny Gods on a phone: pixel towns with houses and people, several realms with colored borders">
+  <figcaption>Year 22. Eight realms, four wars. I only placed a few people at the start.</figcaption>
+</figure>
+
+<h2>What is it</h2>
+<p>It's a small world sandbox. You place humans, elves, dwarves, orcs and other folk on a pixel island. They found towns, chop wood, build houses, have kids and pick kings. Then they go to war with each other. You mostly just watch, and poke at it when you get bored.</p>
+<p>It's made for phones and runs fine on a cheap one.</p>
+
+<h2>What you can do</h2>
+<ul class="l">
+  <li><b>Life</b><span>Spawn humans, elves, dwarves, orcs, goblins and halflings. Also sheep, deer, wolves, bears, rats, hamsters, dragons, fish and sharks.</span></li>
+  <li><b>Land</b><span>Paint the ground yourself. Grass, forest, mountains, water.</span></li>
+  <li><b>Doom</b><span>Meteors, lightning, fire, quakes, tornadoes and floods. For when a realm gets too comfy.</span></li>
+  <li><b>Plague</b><span>Mushroom spores, a brain parasite, and meat that splits in two when you cut it. There's also a cure for each one and a flamethrower.</span></li>
+  <li><b>Realms</b><span>Kingdoms with their own kings, laws, money and trade. Governments can differ, from democracy to anarchy, and that changes how strong their walls are. They also build ports and boats.</span></li>
+  <li><b>Time</b><span>Seasons come and go. Every 10 years a realm moves up an age, from cave days toward spaceships.</span></li>
+</ul>
+
+<div class="shots">
+  <figure><img src="shot-doom.jpg" alt="The Doom tab with meteor, lightning, fire, quake, tornado and flood buttons" loading="lazy"><figcaption>The Doom tab.</figcaption></figure>
+  <figure><img src="shot-stats.jpg" alt="World stats screen listing the richest realms and how many of each species are alive" loading="lazy"><figcaption>Stats. Avenshire is rich and everyone knows it.</figcaption></figure>
+</div>
+
+<h2>A few things that happen</h2>
+<p>A king who's greedy lets his nobles get away with stuff. Hungry realms sometimes break their own laws. Two humans with different builds have a kid who's somewhere in between. Wolves eat the deer, then you wonder why the village starves. Mostly I make a mess and watch how it ends.</p>
+
+<h2>Get it</h2>
+<div class="btns">
+  <a class="btn main" href="https://github.com/sacredxkhian15/Tiny-gods/releases/download/latest/Tiny-Gods.apk">Download for Android</a>
+</div>
+<div class="note"><b>About the Android file.</b> It's not on the Play Store yet, so your phone will warn you about installing an unknown app. That's normal for apps outside the store. Allow it once and it installs.</div>
+<p class="small">The app has ads, because that's how I'm paying for this.</p>
+
+<footer>Made by Sacred. Still adding stuff, so tell me what you want in it.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "appId": "com.yourname.gridburst",
+  "appName": "Grid Burst",
+  "webDir": "www",
+  "backgroundColor": "#0e1228",
+  "android": {
+    "allowMixedContent": false
+  }
+}

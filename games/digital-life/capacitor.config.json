@@ -1,0 +1,9 @@
+{
+  "appId": "com.yourname.digitallife",
+  "appName": "Digital Life",
+  "webDir": "www",
+  "backgroundColor": "#e8f4ec",
+  "android": {
+    "allowMixedContent": false
+  }
+}

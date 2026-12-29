@@ -1,0 +1,51 @@
+name: Build other game apps
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main, master]
+    paths: ['games/**', '.github/workflows/build-game-apks.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { game: grid-burst, title: "Grid Burst", file: Grid-Burst.apk, ads: "yes" }
+          - { game: digital-life, title: "Digital Life", file: Digital-Life.apk, ads: "no" }
+    defaults:
+      run:
+        working-directory: games/${{ matrix.game }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm install
+      - run: npx cap add android
+      - name: App icon and splash
+        run: npm run assets
+        continue-on-error: true
+      - name: Add AdMob app id (Grid Burst only)
+        if: matrix.ads == 'yes'
+        run: python3 scripts/add_app_id.py
+      - run: npx cap sync android
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.game }}-apk
+          path: games/${{ matrix.game }}/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish public download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ${{ matrix.file }}
+          gh release delete latest-${{ matrix.game }} --yes --cleanup-tag || true
+          gh release create latest-${{ matrix.game }} ${{ matrix.file }} --title "${{ matrix.title }} (latest Android build)" --notes "Download ${{ matrix.file }}, open it on your Android phone and allow install from unknown sources."

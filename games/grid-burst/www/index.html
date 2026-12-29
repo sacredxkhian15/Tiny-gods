@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gridburst</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><small>BEST</small><b id="best">0</b></div>
+  <div class="mid"><b id="score">0</b><span id="combo"></span></div>
+  <button id="mute" aria-label="Mute">🔊</button>
+</header>
+<div id="bar"><i id="chase"></i></div>
+<div id="daily"></div>
+<canvas id="cv"></canvas>
+<div id="toast"></div>
+<div class="modal" id="menu">
+  <div class="floaters"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div>
+    <h1 class="logo">GRID<br>BURST</h1>
+    <p>Best score <b id="menuBest">0</b></p>
+    <p>🔥 Streak <b id="menuStreak">0</b> · Today's lines <b id="menuGoal">0/30</b></p>
+    <button id="play">▶ Play</button><button id="ranksBtn" class="alt">🏆 Leaderboard</button>
+    <button id="brutal" class="alt">Brutal mode: ON</button>
+    <p class="note">Brutal mode: after 2000 points the game deals the hardest pieces it can. Turn it off for fair pieces.</p>
+  </div>
+</div>
+<div class="modal" id="ranks"><div>
+  <h2>🏆 Leaderboard</h2>
+  <input id="nameInput" maxlength="12" placeholder="Your name" autocomplete="off">
+  <button id="saveName">Save name</button>
+  <p id="rankStatus"></p><ol id="rankList"></ol>
+  <button id="back" class="alt">Back</button>
+</div></div>
+<div id="stage"></div>
+<div class="modal" id="revive"><div>
+  <h2>No more moves.</h2><p>Revive and keep going?</p>
+  <button id="watch">Revive</button><button id="nothanks" class="alt">No thanks</button>
+</div></div>
+<div class="modal" id="over"><div>
+  <p id="overNote"></p><h2>Game over</h2><h1 id="finalScore">0</h1><p id="overBest"></p>
+  <button id="again">Play again</button><button id="home" class="alt">Menu</button>
+</div></div>
+<script src="ads.js"></script>
+<script src="leaderboard.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

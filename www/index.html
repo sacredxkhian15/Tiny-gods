@@ -111,6 +111,8 @@ p.help{margin:0 0 10px;line-height:1.4;font-size:13px}
       <label for="brush">Brush</label>
       <input id="brush" type="range" min="1" max="8" value="3">
       <output id="brushV">3</output>
+      <button id="tHold" title="Hold to keep spawning">Hold</button>
+      <button id="tShape" title="Brush shape">&#9679;</button>
       <button id="tMove">Move</button>
       <button id="tInsp" class="on">Inspect</button>
     </div>
@@ -155,8 +157,27 @@ const SP={
  bear:{label:'Bear',hp:[110,190],size:[1,1.5],adult:4,life:[34,46],speed:1.5},
  rat:{label:'Rat',hp:[5,9],size:[.45,.6],adult:2,life:[16,24],speed:1.9},hamster:{label:'Hamster',hp:[4,8],size:[.45,.6],adult:2,life:[16,24],speed:1.5},
  dragon:{label:'Dragon',hp:[500,800],size:[1.6,2.2],adult:0,life:[150,220],speed:2.2},
+ cow:{label:'Cow',hp:[45,80],size:[.9,1.2],adult:3,life:[30,40],speed:.8,herb:1},
+ chicken:{label:'Chicken',hp:[8,14],size:[.6,.8],adult:1,life:[14,20],speed:1.2,herb:1},
+ rabbit:{label:'Rabbit',hp:[8,14],size:[.55,.75],adult:1,life:[14,22],speed:2,herb:1},
+ buffalo:{label:'Buffalo',hp:[80,130],size:[1.1,1.5],adult:4,life:[34,46],speed:1.2,herb:1,big:1},
+ rhino:{label:'Rhino',hp:[130,210],size:[1.2,1.6],adult:5,life:[40,55],speed:1.1,herb:1,big:1},
+ monkey:{label:'Monkey',hp:[22,40],size:[.6,.9],adult:3,life:[28,40],speed:1.7,herb:1},
+ turtle:{label:'Turtle',hp:[60,100],size:[.7,1],adult:4,life:[60,90],speed:.4,herb:1},
+ penguin:{label:'Penguin',hp:[14,24],size:[.7,.95],adult:2,life:[24,32],speed:.9,herb:1},
+ dog:{label:'Dog',hp:[30,55],size:[.7,1.05],adult:2,life:[26,36],speed:1.9,calm:1},
+ crab:{label:'Crab',hp:[14,24],size:[.5,.7],adult:1,life:[16,24],speed:.9,calm:1},
+ fox:{label:'Fox',hp:[26,46],size:[.7,.95],adult:2,life:[24,34],speed:2,pred:1,prey:['rabbit','chicken','rat','hamster','crab']},
+ cat:{label:'Cat',hp:[14,24],size:[.6,.85],adult:1,life:[22,32],speed:1.9,pred:1,prey:['rat','hamster','rabbit','chicken']},
+ snake:{label:'Snake',hp:[18,32],size:[.6,.9],adult:2,life:[22,32],speed:1.1,pred:1,prey:['rat','hamster','rabbit','chicken','crab']},
+ crocodile:{label:'Crocodile',hp:[100,160],size:[1.2,1.7],adult:5,life:[50,70],speed:1.3,pred:1,man:1,prey:['sheep','deer','cow','buffalo','monkey','chicken','rabbit','turtle','dog']},
+ piranha:{label:'Piranha',hp:[4,8],size:[.6,.9],adult:1,life:[16,24],speed:1.7,pred:1,prey:['fish']},
  meat:{label:'Living meat',hp:[50,80],size:[.9,1.2],adult:0,life:[99999,99999],speed:.6,flesh:1},crawler:{label:'Flesh crawler',hp:[14,28],size:[.5,.7],adult:0,life:[99999,99999],speed:2.3,flesh:1},brute:{label:'Flesh brute',hp:[110,180],size:[1.2,1.6],adult:0,life:[99999,99999],speed:.9,flesh:1}
 };
+SP.wolf.pred=SP.bear.pred=1;SP.wolf.man=SP.bear.man=1;
+const isHerb=o=>o.kind==='sheep'||o.kind==='deer'||!!SP[o.kind].herb;
+const isCalm=o=>isHerb(o)||!!SP[o.kind].calm;
+function preyOf(c,o){const sp=SP[c.kind];if(c.kind==='wolf'||c.kind==='bear')return isHerb(o)&&!SP[o.kind].big;return !!(sp.prey&&sp.prey.indexOf(o.kind)>=0)}
 const NM={human:{m:['James','John','Tom','Will','Henry','Peter','Arthur','Hugo','Walter','Leo'],f:['Ann','Mary','Jane','Rose','Emma','Alice','Clara','Edith','Nora','Ruth']},
  elf:{m:['Elandil','Faelar','Ithil','Lorien','Aeron','Caladrel'],f:['Arwen','Lirael','Sylva','Nimue','Elara','Thalia']},
  dwarf:{m:['Thorin','Balin','Dorrin','Gimri','Brokk','Durgan'],f:['Disa','Helga','Brynn','Kilda','Mara','Orla']},
@@ -232,7 +253,7 @@ const desire=(king,L)=>king?king.traits.reduce((s,t)=>s+(L.on.includes(t)?1:0)-(
 /* ============ world state ============ */
 const S={set:loadSettings(),people:new Map(),faiths:new Map(),fid:1,caravans:[],routes:new Map(),legends:[],lastSeason:-1,treeId:0,treeFrom:'',t:0,n:0,sec:0,speed:1,paused:false,creatures:[],corpses:[],kingdoms:new Map(),nid:1,kid:1,fx:[],tornados:[],flooded:new Map(),log:[],shake:0,
  tool:{cat:'realm',id:'inspect'},sel:null,dirtyTer:true,dirtyOwn:true,brush:3,sheet:null,selK:0,tab:null,stat:{births:0,deaths:0,wars:0}};
-function loadSettings(){const d={seasons:true,disease:true,heroes:true,religion:true,trade:true,sfx:true,music:false,vol:.5,autosave:true,daynight:true,weather:true,lodview:true,fishCap:300,bushNat:true,animNat:true,bioSpread:true};try{const x=JSON.parse(localStorage.getItem('tinygods.settings')||'null');if(x)Object.assign(d,x)}catch(e){}return d}
+function loadSettings(){const d={seasons:true,disease:true,heroes:true,religion:true,trade:true,sfx:true,music:false,vol:.5,autosave:true,daynight:true,weather:true,lodview:false,spawnHold:true,shape:'circle',fishCap:300,bushNat:true,animNat:true,bioSpread:true};try{const x=JSON.parse(localStorage.getItem('tinygods.settings')||'null');if(x){Object.assign(d,x);if(x.lvV!==2){d.lodview=false;d.lvV=2}}}catch(e){}return d}
 function saveSettings(){try{localStorage.setItem('tinygods.settings',JSON.stringify(S.set))}catch(e){}}
 let bio,fl,gt,alg,terr,trees,fire,burnt,road,owner,ownD,bld,cav,bsh,bshT,apl,aplT,wal,walHp,walK,fireList=new Set();
 const MOVE=1.7;
@@ -302,13 +323,17 @@ function seedLife(){
     const p=randLand(flat);if(!p)continue;
     for(let i=0;i<pairs*2;i++){const x=p[0]+rnd(-3,3),y=p[1]+rnd(-3,3);if(tileAt(x,y)===T.GRASS)newCreature(kind,x,y,{gender:i%2?'f':'m'})}
   }
+  if(S.set.animNat===false){computeWater();return}
   for(let i=0;i<18;i++){const p=randLand([T.GRASS]);if(p)newCreature('sheep',p[0],p[1])}
+  for(const [kd,n,tl] of [['cow',8,[T.GRASS]],['chicken',8,[T.GRASS]],['rabbit',10,[T.GRASS,T.HILL]],['buffalo',4,[T.GRASS]],['rhino',2,[T.GRASS]],['monkey',5,[T.GRASS]],['turtle',4,[T.SAND]],['penguin',4,[T.SAND]],['dog',4,[T.GRASS]],['crab',6,[T.SAND]],['fox',3,[T.GRASS,T.HILL]],['cat',3,[T.GRASS]],['snake',3,[T.GRASS,T.HILL]]])for(let i=0;i<n;i++){const p=randLand(tl);if(p)newCreature(kd,p[0],p[1],{gender:i%2?'f':'m'})}
   for(let i=0;i<4;i++){const p=randLand([T.GRASS,T.HILL]);if(p)newCreature('wolf',p[0],p[1])}
   for(let i=0;i<10;i++){const p=randLand([T.GRASS,T.HILL]);if(p)newCreature('hamster',p[0],p[1])}
   for(let i=0;i<12;i++){const p=randLand([T.GRASS]);if(p)newCreature('deer',p[0],p[1])}
   for(let i=0;i<2;i++){const p=randLand([T.HILL,T.GRASS]);if(p)newCreature('bear',p[0],p[1])}
   for(let i=0;i<24;i++){const p=randLand([T.SHALLOW,T.DEEP]);if(p)newCreature('fish',p[0],p[1])}
   computeWater();for(let i=0;i<8;i++){const p=randLand([T.SHALLOW,T.DEEP]);if(p&&S.wsize[S.wbody[ix(p[0],p[1])]]>=300&&S.creatures.filter(c=>c.kind==='shark').length<3)newCreature('shark',p[0],p[1])}
+  for(let i=0;i<8;i++){const p=randLand([T.SHALLOW]);if(p&&S.wsize[S.wbody[ix(p[0],p[1])]]>=120)newCreature('piranha',p[0],p[1])}
+  for(let i=0;i<2;i++){const p=randLand([T.SHALLOW]);if(p&&S.wsize[S.wbody[ix(p[0],p[1])]]>=120)newCreature('crocodile',p[0],p[1])}
 }
 
 /* ============ creatures ============ */
@@ -327,10 +352,14 @@ function canWalk(kind,t){
   if(t===-1)return false;
   if(kind==='dragon')return true;
   if(t<0)return t===-3&&!!SP[kind].hu;
-  if(kind==='fish'||kind==='shark')return t<=1;
+  if(kind==='fish'||kind==='shark'||kind==='piranha')return t<=1;
+  if(kind==='crab')return t===1||t===2;
+  if(kind==='turtle')return t>=1&&t<=3;
+  if(kind==='crocodile')return t>=1&&t<=4;
+  if(kind==='penguin')return t>=2&&t<=4;
   if(kind==='goblin')return(t>=2&&t<=4)||t===7;
   if(kind==='dwarf')return(t>=2&&t<=4)||t===7;
-  if(kind==='sheep'||kind==='deer')return t===3||t===4;
+  if(kind==='sheep'||kind==='deer'||SP[kind].herb||SP[kind].calm||SP[kind].pred)return t===3||t===4;
   return t>=2&&t<=4;
 }
 function kill(c,cause,by){
@@ -419,7 +448,7 @@ function hurt(b,dmg,by){
   b.hp-=dmg;if(b.sleep)b.wakeT=S.t+15;
   if(b.hp<=0){
     if(by&&by.forFood&&isHu(b)){by.hunger=Math.max(0,by.hunger-70);by.cannibal=30;noteCannibal(by);kill(b,'eaten',by);by.forFood=false;by.tgtKind=null;by.tgtRef=null}
-    else{kill(b,by?'combat':'wounds',by);if(by&&(by.kind==='wolf'||by.kind==='bear')){by.hunger=0;by.hp=Math.min(by.maxHp,by.hp+by.maxHp*.3)}else if(by&&by.kind==='dragon')by.hunger=Math.max(0,by.hunger-45);else if(by&&isHu(by)&&(b.kind==='deer'||b.kind==='sheep')&&!(by.w&&by.w.kind==='hunt'))by.hunger=Math.max(0,by.hunger-60)}
+    else{kill(b,by?'combat':'wounds',by);if(by&&(by.kind==='wolf'||by.kind==='bear'||SP[by.kind].pred)){by.hunger=0;by.hp=Math.min(by.maxHp,by.hp+by.maxHp*.3)}else if(by&&by.kind==='dragon')by.hunger=Math.max(0,by.hunger-45);else if(by&&isHu(by)&&(b.kind==='deer'||b.kind==='sheep')&&!(by.w&&by.w.kind==='hunt'))by.hunger=Math.max(0,by.hunger-60)}
   }
 }
 function attack(a,b,dt){
@@ -645,7 +674,7 @@ function startJob(c,k){
    for(const i of S.bushes){if(bsh[i]!==1||k.bushClaim[i]>S.t)continue;const o=owner[i];if(o&&o!==k.id)continue;const d=hyp(i%W+.5-c.x,((i/W)|0)+.5-c.y);if(d<bd2){bd2=d;bb=i}}
    if(bb>=0&&Math.random()<.7){k.bushClaim[bb]=S.t+15;return{job:'food',kind:'berry',st:'go',x:bb%W+.5,y:((bb/W)|0)+.5,i:bb,dur:2,t:0}}}
   if(!k.laws.huntBan&&Math.random()<.35){
-    let sh=null,sd=14;nearby(c.x,c.y,14,o=>{if(o.kind==='sheep'||o.kind==='deer'){const d=hyp(o.x-c.x,o.y-c.y);if(d<sd){sd=d;sh=o}}});
+    let sh=null,sd=14;nearby(c.x,c.y,14,o=>{if(isHerb(o)&&!SP[o.kind].big){const d=hyp(o.x-c.x,o.y-c.y);if(d<sd){sd=d;sh=o}}});
     if(sh)return{job:'food',kind:'hunt',st:'go',x:sh.x,y:sh.y,ref:sh,dur:0,t:0};
   }
   for(let n=0;n<10;n++){
@@ -910,7 +939,7 @@ function dragonAI(c,dt){
   c.think-=dt;
   if(c.think<=0){
     c.think=.6;let best=null,bd=22;
-    nearby(c.x,c.y,22,o=>{if(isHu(o)||o.kind==='sheep'||o.kind==='deer'){const d=hyp(o.x-c.x,o.y-c.y);if(d<bd){bd=d;best=o}}});
+    nearby(c.x,c.y,22,o=>{if(isHu(o)||isHerb(o)){const d=hyp(o.x-c.x,o.y-c.y);if(d<bd){bd=d;best=o}}});
     c.tgtRef=best;c.tgtKind=best?'c':null;
   }
   const t=c.tgtRef;
@@ -953,11 +982,11 @@ function updateCreature(c,dt){
   if(c.ctl){ctlAI(c,dt);return}
   if(FLESH[c.kind]){fleshAI(c,dt);return}
   if(c.kind==='fish'){fishAI(c,dt);return}
-  if(c.kind==='shark'){sharkAI(c,dt);return}
-  if(c.kind==='sheep'||c.kind==='deer'){sheepAI(c,dt);return}
+  if(c.kind==='shark'||c.kind==='piranha'){sharkAI(c,dt);return}
+  if(c.kind==='sheep'||c.kind==='deer'||sp.herb||sp.calm){sheepAI(c,dt);return}
   if(c.kind==='rat'){ratAI(c,dt);return}
   if(c.kind==='hamster'){hamAI(c,dt);return}
-  if(c.kind==='wolf'||c.kind==='bear'){wolfAI(c,dt);return}
+  if(c.kind==='wolf'||c.kind==='bear'||sp.pred){wolfAI(c,dt);return}
   if(c.kind==='dragon'){dragonAI(c,dt);return}
   humanAI(c,dt);
 }
@@ -967,7 +996,7 @@ function sharkAI(c,dt){
     if(!c.tgtRef||c.tgtRef.dead){c.tgtRef=null;let best=null,bd=1e9;
       nearby(c.x,c.y,10,o=>{if(o.kind==='fish'){const d=hyp(o.x-c.x,o.y-c.y);if(d<bd){bd=d;best=o}}});
       if(best)c.tgtRef=best}
-    for(const b of S.boats){if(hyp(b.x-c.x,b.y-c.y)<1.8){sinkBoat(b,true);break}}
+    if(c.kind==='shark')for(const b of S.boats){if(hyp(b.x-c.x,b.y-c.y)<1.8){sinkBoat(b,true);break}}
   }
   const o=c.tgtRef;
   if(o&&!o.dead){const d=hyp(o.x-c.x,o.y-c.y);if(d>14){c.tgtRef=null;return}if(d<.9){kill(o,'eaten',c);c.tgtRef=null;c.hunger=0}else stepTo(c,o.x,o.y,dt,1.3);return}
@@ -1137,9 +1166,9 @@ function hamAI(c,dt){
 }
 function sheepAI(c,dt){
   c.think-=dt;
-  if(c.think<=0){c.think=.5;c.fleeT=0;nearby(c.x,c.y,6,o=>{if(o.kind==='wolf'||o.kind==='bear'||(c.kind==='deer'&&isHu(o)&&(o.prey===c||(o.w&&o.w.kind==='hunt'&&o.w.ref===c)))){c.fleeT=1.6;const a=Math.atan2(c.y-o.y,c.x-o.x);c.tx=c.x+Math.cos(a)*6;c.ty=c.y+Math.sin(a)*6;return true}})}
+  if(c.think<=0){c.think=.5;c.fleeT=0;nearby(c.x,c.y,6,o=>{if(!SP[c.kind].big&&(o.kind==='wolf'||o.kind==='bear'||(SP[o.kind].pred&&preyOf(o,c)))||(c.kind==='deer'&&isHu(o)&&(o.prey===c||(o.w&&o.w.kind==='hunt'&&o.w.ref===c)))){c.fleeT=1.6;const a=Math.atan2(c.y-o.y,c.x-o.x);c.tx=c.x+Math.cos(a)*6;c.ty=c.y+Math.sin(a)*6;return true}})}
   if(c.fleeT>0){c.fleeT-=dt;stepTo(c,c.tx,c.ty,dt,2.2);return}
-  if(c.kind==='deer'&&seekFruit(c,dt,30,14))return;
+  if((c.kind==='deer'||c.kind==='monkey')&&seekFruit(c,dt,30,14))return;
   wander(c,dt,5,c.hx,c.hy,.7);if(Math.random()<.003){c.hx=c.x;c.hy=c.y}
 }
 function wolfAI(c,dt){
@@ -1147,7 +1176,7 @@ function wolfAI(c,dt){
   if(c.think<=0){
     c.think=.5;
     if(!c.tgtRef||c.tgtRef.dead){c.tgtRef=null;let best=null,bd=1e9;
-      nearby(c.x,c.y,15,o=>{if(o.kind==='sheep'||o.kind==='deer'||(c.hunger>45&&isHu(o)&&!o.soldier&&o.age>=SP[o.kind].adult&&o.hp<c.maxHp*1.2)){const d=hyp(o.x-c.x,o.y-c.y);if(d<bd){bd=d;best=o}}});
+      nearby(c.x,c.y,15,o=>{if(o===c)return;if(preyOf(c,o)||(SP[c.kind].man&&c.hunger>45&&isHu(o)&&!o.soldier&&o.age>=SP[o.kind].adult&&o.hp<c.maxHp*1.2)){const d=hyp(o.x-c.x,o.y-c.y);if(d<bd){bd=d;best=o}}});
       if(best){c.tgtRef=best;c.tgtKind='c'}}
   }
   if(c.tgtRef&&!c.tgtRef.dead){const o=c.tgtRef,d=hyp(o.x-c.x,o.y-c.y);if(d>20){c.tgtRef=null;return}if(d<1.1){attack(c,o,dt)}else stepTo(c,o.x,o.y,dt,1.15);return}
@@ -1166,7 +1195,7 @@ function validTarget(c){
 }
 function chooseTarget(c,k,adult){
   // wolves nearby
-  let wolf=null,wd=7;nearby(c.x,c.y,7,o=>{if(o.kind==='wolf'||o.kind==='bear'||o.kind==='dragon'){const d=hyp(o.x-c.x,o.y-c.y);if(d<wd){wd=d;wolf=o}}});
+  let wolf=null,wd=7;nearby(c.x,c.y,7,o=>{if(o.kind==='wolf'||o.kind==='bear'||o.kind==='dragon'||SP[o.kind].man){const d=hyp(o.x-c.x,o.y-c.y);if(d<wd){wd=d;wolf=o}}});
   if(wolf){
     if((c.soldier||(adult&&c.traits.includes('warlike')))&&(wolf.kind!=='dragon'||(c.hero&&c.hero.type==='champion'&&S.set.heroes))){c.tgtKind='c';c.tgtRef=wolf;return}
     c.tgtKind='flee';c.fleeT=2;const a=Math.atan2(c.y-wolf.y,c.x-wolf.x);c.tx=c.x+Math.cos(a)*7;c.ty=c.y+Math.sin(a)*7;return;
@@ -1580,10 +1609,13 @@ function animalHunger(c){
   else if(kd==='hamster'){const t=terr[i],gr=t===3||t===4;d=.5-(gr?1.2:0);if(gr&&c.hunger<90&&S.sec%14===c.id%14){c.ate='grass';if(!c.poopT)c.poopT=S.t+8}}
   else if(kd==='shark')d=1.1;
   else if(kd==='dragon')d=.35;
+  else if(SP[kd].herb||SP[kd].calm){const t=terr[i];d=1.0-(((t===3||t===4)&&!burnt[i])?1.6:0);if(t<=1&&kd==='turtle')d=.3;if(((t===3||t===4)&&!burnt[i])&&c.hunger<90&&S.sec%14===c.id%14){c.ate='grass';if(!c.poopT)c.poopT=S.t+8}}
+  else if(kd==='piranha')d=.55;
+  else if(SP[kd].pred)d=.8;
   c.hunger=clamp(c.hunger+d,0,140);c.lh=c.hunger;
-  if(c.hunger>=100)c.hp-=(kd==='dragon'||kd==='shark')?1.5:(kd==='wolf'||kd==='bear')?2:c.maxHp*.02+.5;
+  if(c.hunger>=100)c.hp-=(kd==='dragon'||kd==='shark'||kd==='piranha')?1.5:SP[kd].pred?2:(kd==='wolf'||kd==='bear')?2:c.maxHp*.02+.5;
   else if(c.hp<c.maxHp)c.hp=Math.min(c.maxHp,c.hp+.3);
-  if(c.poopT&&S.t>=c.poopT&&kd!=='fish'&&kd!=='shark'){poopAt(c.x,c.y,c.ate||'grass','a');c.poopT=0;c.ate=null}
+  if(c.poopT&&S.t>=c.poopT&&kd!=='fish'&&kd!=='shark'&&kd!=='piranha'){poopAt(c.x,c.y,c.ate||'grass','a');c.poopT=0;c.ate=null}
 }
 function creatureSec(c){
   const sp=SP[c.kind],k=c.kid?S.kingdoms.get(c.kid):null;
@@ -1626,6 +1658,9 @@ function creatureSec(c){
     else if(c.kind==='rat'||c.kind==='hamster'){let n=0;nearby(c.x,c.y,6,o=>{if(o.kind===c.kind)n++});p=(n<7&&c.hunger<55)?.22:0}
     else if(c.kind==='dragon'){let n=0;for(const o of S.creatures)if(o.kind==='dragon'&&!o.dead)n++;p=n<6?.01:0}
     else if(c.kind==='shark'){if(!S.wbody)computeWater();const b=S.wbody[ix(c.x,c.y)];let n=0;for(const o of S.creatures)if(o.kind==='shark'&&!o.dead&&S.wbody[ix(o.x,o.y)]===b)n++;p=b&&n<Math.floor((S.wsize[b]||0)/250)?.06:0}
+    else if(sp.herb||sp.calm){let n=0;nearby(c.x,c.y,7,o=>{if(o.kind===c.kind)n++});p=n<8?.22:0}
+    else if(c.kind==='piranha'){if(!S.wbody)computeWater();const b=S.wbody[ix(c.x,c.y)];let n=0;for(const o of S.creatures)if(o.kind==='piranha'&&!o.dead&&S.wbody[ix(o.x,o.y)]===b)n++;p=b&&n<Math.floor((S.wsize[b]||0)/120)?.08:0}
+    else if(sp.pred){let n=0,prey=0;nearby(c.x,c.y,14,o=>{if(o.kind===c.kind)n++;else if(preyOf(c,o))prey++});p=(n<4&&prey>3&&c.hunger<55)?.05:0}
     if(CAPK[c.kind]&&((S.kc||{})[c.kind]||0)>=CAPK[c.kind])p=0;
     if(p>0){
       const want=c.gender==='f'?'m':'f';let mate=null;
@@ -1635,13 +1670,14 @@ function creatureSec(c){
     }
   }
 }
-const LITTER={sheep:2,deer:2,wolf:3,bear:3,dragon:1,shark:2,rat:4,hamster:3},CAPK={sheep:70,deer:60,wolf:14,bear:8,rat:60,hamster:45};
+const LITTER={sheep:2,deer:2,wolf:3,bear:3,dragon:1,shark:2,rat:4,hamster:3,cow:1,chicken:3,rabbit:4,buffalo:1,rhino:1,monkey:2,turtle:3,penguin:1,dog:3,crab:4,fox:3,cat:3,snake:3,crocodile:3,piranha:3},CAPK={sheep:70,deer:60,wolf:14,bear:8,rat:60,hamster:45,cow:40,chicken:50,rabbit:60,buffalo:20,rhino:10,monkey:30,turtle:25,penguin:30,dog:20,crab:40,fox:14,cat:14,snake:16,crocodile:8,piranha:60};
 function litter(a,b){const n=LITTER[a.kind]||1;for(let i=0;i<n;i++)birth(a,b);a.mated=b.mated=true}
 function wildSec(){
   if(S.set.animNat===false)return;
   const kc=S.kc,prey=(kc.sheep||0)+(kc.deer||0);
-  const mig=(kind,n)=>{for(let i=0;i<n;i++){const p=randLand(kind==='sheep'||kind==='deer'?[T.GRASS]:[T.GRASS,T.HILL]);if(p)newCreature(kind,p[0],p[1],{gender:i%2?'f':'m',age:SP[kind].adult+1})}};
+  const mig=(kind,n)=>{for(let i=0;i<n;i++){const p=randLand(kind==='sheep'||kind==='deer'||SP[kind].herb||SP[kind].calm?[T.GRASS]:[T.GRASS,T.HILL]);if(p)newCreature(kind,p[0],p[1],{gender:i%2?'f':'m',age:SP[kind].adult+1})}};
   if((kc.sheep||0)<6)mig('sheep',2);if((kc.deer||0)<6)mig('deer',2);
+  for(const kd of ['cow','chicken','rabbit','monkey','dog'])if((kc[kd]||0)<3)mig(kd,2);
   if((S.set.fishCap||0)>0&&(kc.fish||0)<S.set.fishCap&&S.shoreW&&S.shoreW.length){const cb={};for(const c of S.creatures)if(!c.dead&&c.kind==='fish'){const b=S.wbody[ix(c.x,c.y)];if(b)cb[b]=(cb[b]||0)+1}
     const seen=new Set();for(let n=0;n<12;n++){const j=S.shoreW[(Math.random()*S.shoreW.length)|0],b=S.wbody[j];if(!b||seen.has(b)||(S.wsize[b]||0)<60||(cb[b]||0)>=3)continue;seen.add(b);
       for(let q=0;q<3;q++){const f=newCreature('fish',j%W+.5+rnd(-1,1),((j/W)|0)+.5+rnd(-1,1),{age:SP.fish.adult+1});if(f){f.hx=f.x;f.hy=f.y}}}}
@@ -1739,13 +1775,19 @@ function applyPaint(tool,x,y,stroke){
     if(nt<2||nt>4){{const hh=S.hmap.get(i);if(hh)damageHouse(hh,999,null);if(bld[i]===7)killTowerAt(i)}}
   });
 }
-function spawnAt(kind,x,y){
+function spawnAt(kind,x,y,held){
   sfx('spawn');
   if(kind==='dragon'&&S.creatures.filter(c=>c.kind==='dragon'&&!c.dead).length>=3){log('Three dragons already roam this world.','');return}
-  const n=kind==='dragon'?1:clamp(Math.round(S.brush*.8),1,6);
+  const shape=S.set.shape||'circle',r=S.brush*.7;
+  const n=(kind==='dragon'||held||shape==='dot')?1:1+Math.floor((S.brush-1)/3);
   for(let i=0;i<n;i++){
     if(S.creatures.length>=MAXPOP)break;
-    for(let t=0;t<6;t++){const px=x+rnd(-S.brush,S.brush)*.7,py=y+rnd(-S.brush,S.brush)*.7;if(canWalk(kind,tileAt(px,py))){const c=newCreature(kind,px,py);if(SP[kind].hu){c.hx=px;c.hy=py}break}}
+    for(let t=0;t<6;t++){
+      let px=x,py=y;
+      if(shape==='square'){px=x+rnd(-r,r);py=y+rnd(-r,r)}
+      else if(shape==='circle'){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*r;px=x+Math.cos(a)*d;py=y+Math.sin(a)*d}
+      if(canWalk(kind,tileAt(px,py))){const c=newCreature(kind,px,py);if(SP[kind].hu){c.hx=px;c.hy=py}break}
+    }
   }
 }
 function doTool(tool,x,y,phase,stroke){
@@ -1755,7 +1797,10 @@ function doTool(tool,x,y,phase,stroke){
   if(tool.cat==='life'){
     if(id==='curse'){creaturesIn(x,y,S.brush+1,c=>{c.curse=S.t+60;c.bless=0;c.hp=Math.max(1,c.hp*.6);c.hunger=Math.min(120,c.hunger+30)});S.fx.push({type:'ring',x,y,t:0,dur:.6,r:S.brush+1,col:'170,90,220'});return}
     if(id==='bless'){creaturesIn(x,y,S.brush+1,c=>{c.hp=c.maxHp;c.hunger=0;c.cannibal=0;c.jail=0;c.bless=S.t+60;c.curse=0});S.fx.push({type:'ring',x,y,t:0,dur:.6,r:S.brush+1,col:'255,240,150'});return}
-    if(phase==='down'||S.t-(stroke.last||0)>.2){stroke.last=S.t;spawnAt(id,x,y)}return;
+    {const now=performance.now();
+     if(phase==='down'){stroke.last=now;spawnAt(id,x,y,false)}
+     else if(S.set.spawnHold!==false&&now-(stroke.last||0)>Math.max(180,460-(S.brush-1)*38)){stroke.last=now;spawnAt(id,x,y,true)}}
+    return;
   }
   if(tool.cat==='doom'){
     if(id==='fire'){circle(x,y,S.brush*.8,(xx,yy,i)=>{if(Math.random()<.5)igniteTile(i)});return}
@@ -1800,7 +1845,7 @@ function updateTornados(dt){
 }
 
 /* ============ sim step ============ */
-const RAD={human:.26,elf:.25,dwarf:.21,orc:.32,goblin:.19,halfling:.17,sheep:.24,deer:.3,wolf:.28,bear:.42,fish:.14,shark:.4,dragon:0};
+const RAD={human:.26,elf:.25,dwarf:.21,orc:.32,goblin:.19,halfling:.17,sheep:.24,deer:.3,wolf:.28,bear:.42,fish:.14,shark:.4,dragon:0,cow:.32,chicken:.14,rabbit:.16,buffalo:.4,rhino:.44,monkey:.2,turtle:.3,penguin:.2,dog:.26,crab:.16,fox:.24,cat:.2,snake:.22,crocodile:.46,piranha:.1};
 function mvSoft(c,dx,dy){const nx=c.x+dx,ny=c.y+dy;if(canWalk(c.kind,tileAt(nx,ny))&&(!bld[ix(nx,ny)]||c.ent>S.t)){c.x=nx;c.y=ny}}
 function separate(){
   for(const c of S.creatures){
@@ -1886,6 +1931,9 @@ function clampCam(){
 const toWorld=(sx,sy)=>[sx/cam.z+cam.x,sy/cam.z+cam.y];
 function rr(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 const ROLEC={civ:['#3a6fd8','#2a4fa0'],soldier:['#3fae4a','#2b7f35'],king:['#d03a3a','#962626'],slave:['#8a5a30','#5e3b1e']};
+function quadBody(P,by,rl,bw,bh,lh,cb,cl,cbel){const x0=-bw/2;
+  P(x0+.2+rl*.5,-lh,.7,lh,cl);P(x0+1.1-rl*.5,-lh,.7,lh,cl);P(bw/2-1.8+rl*.5,-lh,.7,lh,cl);P(bw/2-.9-rl*.5,-lh,.7,lh,cl);
+  P(x0,-lh-bh+by,bw,bh,cb);if(cbel)P(x0+.4,-lh-.6+by,bw-.8,.6,cbel);return{top:-lh-bh+by,x0,fx:bw/2}}
 function drawSprite(g,kind,x,y,u,o){
   o=o||{};const sp=SP[kind],s=o.s||1,U=u*s,t=o.t||0,fl=o.f<0?-1:1,id=o.id||0;
   const mv=o.anim==='walk'||o.anim==='run',sw=Math.sin(t*(o.anim==='run'?15:9)+id*1.7);
@@ -1969,6 +2017,68 @@ function drawSprite(g,kind,x,y,u,o){
     P(-1.6+rl*.5,-1.6,.7,1.6,'#3a3a3a');P(.7-rl*.5,-1.6,.7,1.6,'#3a3a3a');
     P(-2.2,-3.9+by,4.4,2.6,'#f2f2ee');P(-1.8,-4.5+by,3.6,1.2,'#ffffff');P(-2.4,-3.4+by,.8,1,'#e0e0da');
     P(1.9,-4.2+by,1.7,1.7,'#3a3a3a');P(1.8,-4.6+by,.6,.7,'#2b2b2b');P(2.8,-3.7+by,.4,.4,'#fff');
+  }else if(kind==='cow'){
+    const q=quadBody(P,by,rl,5.6,2.8,1.6,'#f4f4f0','#6a6a66','#e8c8c0'),f=q.fx;
+    P(q.x0+1,q.top+.4,1.4,1.2,'#2b2b2b');P(q.x0+3.2,q.top+1,1.3,1,'#2b2b2b');P(q.x0+2.2,q.top+1.8,.8,.5,'#2b2b2b');
+    P(f-.3,q.top-.7,2.3,2.3,'#f4f4f0');P(f+1.3,q.top+.7,.9,1.2,'#e8a8a0');P(f+.1,q.top-1.3,.4,.8,'#e8e0c0');P(f+1.3,q.top-1.3,.4,.8,'#e8e0c0');P(f+.9,q.top-.2,.4,.4,'#111');P(f-.7,q.top-.3,.8,.6,'#2b2b2b');
+    P(q.x0-.5,q.top+.3+Math.sin(t*4+id)*.3,.4,2.1,'#2b2b2b')
+  }else if(kind==='chicken'){
+    P(-.7+rl*.3,-.9,.3,.9,'#e0a020');P(.3-rl*.3,-.9,.3,.9,'#e0a020');
+    P(-1.2,-2.7+by,2.4,1.9,'#f4f1ea');P(-2,-3.5+by,.9,1.6,'#d8d4c8');P(-.8,-1.8+by,1.6,.8,'#e6dfd0');
+    P(.7,-4.1+by,1.3,1.3,'#f4f1ea');P(1,-4.7+by,.6,.7,'#d63a3a');P(2,-3.6+by,.6,.4,'#f0a020');P(1.3,-3.9+by,.3,.3,'#111');P(1.6,-3.2+by,.3,.5,'#d63a3a')
+  }else if(kind==='rabbit'){
+    P(-1.2+rl*.5,-.7,1,.7,'#b9a48c');P(.6-rl*.5,-.7,.8,.7,'#b9a48c');
+    P(-1.5,-2.5+by,3,1.9,'#cdbba5');P(-1.1,-1.2+by,2.2,.5,'#f2ece2');P(-2.1,-2.3+by,.7,.7,'#ffffff');
+    P(1,-3.5+by,1.5,1.5,'#cdbba5');P(1.2,-5.7+by,.5,2.3,'#cdbba5');P(1.9,-5.6+by,.5,2.2,'#cdbba5');P(1.3,-5.2+by,.2,1.6,'#e8a8b0');P(2.3,-2.8+by,.5,.4,'#e8708a');P(1.9,-3.1+by,.3,.3,'#111')
+  }else if(kind==='buffalo'){
+    const q=quadBody(P,by,rl,6.6,3.4,1.8,'#4a3426','#2e2018'),f=q.fx;
+    P(q.x0+.8,q.top-1,2.8,1.2,'#4a3426');P(f-.4,q.top+.5,2.6,2.6,'#3a2a1e');P(f-.6,q.top-.1,.6,.8,'#e8e0c0');P(f+1.6,q.top-.1,.6,.8,'#e8e0c0');P(f+1.8,q.top+2,.8,.9,'#6a4a38');P(f+1,q.top+1,.4,.4,'#e8d040');P(q.x0-.5,q.top+.4,.4,2.4,'#2e2018')
+  }else if(kind==='rhino'){
+    const q=quadBody(P,by,rl,6.2,3.2,1.6,'#8b9096','#6c7176','#a8adb2'),f=q.fx;
+    P(f-.3,q.top+.6,2.8,2.4,'#9aa0a5');P(f+2.1,q.top-.4,.7,1.5,'#e6e0cc');P(f+1.2,q.top-.1,.5,.6,'#e6e0cc');P(f-.2,q.top,.7,.8,'#767b80');P(f+1.2,q.top+.9,.4,.4,'#111');P(q.x0-.6,q.top+.5,.4,1.8,'#767b80')
+  }else if(kind==='monkey'){
+    const ar=Math.sin(t*9+id)*(mv?.8:.2);
+    P(-1.2+rl*.4,-1.6,.9,1.6,'#6a4220');P(.3-rl*.4,-1.6,.9,1.6,'#6a4220');
+    P(-1.1,-4.2+by,2.2,2.8,'#8a5a30');P(-.6,-3.6+by,1.2,1.7,'#d8b48a');
+    P(-1.9,-3.7+by+ar,.8,2,'#8a5a30');P(1.1,-3.7+by-ar,.8,2,'#8a5a30');
+    P(-1,-6.2+by,2,2,'#8a5a30');P(-.1,-5.7+by,1.3,1.2,'#e0b894');P(-1.3,-5.8+by,.5,.8,'#8a5a30');P(1.2,-5.8+by,.5,.8,'#8a5a30');P(.5,-5.5+by,.3,.3,'#111');
+    P(-2.2,-2.4+by+Math.sin(t*5+id)*.4,.4,1.8,'#6a4220');P(-2.6,-1.6+by,1,.4,'#6a4220')
+  }else if(kind==='turtle'){
+    P(-1.8+rl*.3,-1.1,1,1.1,'#9aba6a');P(.8-rl*.3,-1.1,1,1.1,'#9aba6a');
+    P(-2.1,-3.2+by,4.2,2.2,'#4f8a45');P(-1.5,-3.9+by,3,.9,'#5fa050');P(-1,-3.1+by,.9,.8,'#3d6e36');P(.2,-3.4+by,.9,.8,'#3d6e36');P(-2.1,-1.2+by,4.2,.4,'#d8c88a');
+    P(2,-2.9+by,1.5,1.3,'#9aba6a');P(3,-2.5+by,.3,.3,'#111');P(-2.8,-1.6,.8,.5,'#9aba6a')
+  }else if(kind==='penguin'){
+    P(-1+rl*.3,-.6,1,.6,'#f0a020');P(.2-rl*.3,-.6,1,.6,'#f0a020');
+    P(-1.3,-4.4+by,2.6,3.8,'#2a3140');P(-.6,-3.8+by,1.6,3,'#f4f4f0');P(-1.9,-3.8+by+Math.sin(t*6+id)*(mv?.4:0),.7,2.2,'#2a3140');P(1.2,-3.8+by,.7,2.2,'#2a3140');
+    P(-1,-6.1+by,2.1,1.8,'#2a3140');P(.9,-5.1+by,1,.5,'#f0a020');P(.2,-5.6+by,.5,.5,'#fff');P(.4,-5.5+by,.25,.25,'#111')
+  }else if(kind==='dog'){
+    const q=quadBody(P,by,rl,4.4,2,1.5,'#b98a54','#8a6238','#e8d0a8'),f=q.fx;
+    P(f-.2,q.top-.7,1.9,1.7,'#b98a54');P(f+1.5,q.top+.2,.9,.7,'#e8d0a8');P(f+2.1,q.top+.2,.4,.4,'#111');P(f+.2,q.top-.4,.6,1.3,'#6a4624');P(f+.9,q.top-.1,.3,.3,'#111');
+    P(q.x0-.5,q.top-.9+Math.sin(t*10+id)*.4,.5,1.9,'#b98a54')
+  }else if(kind==='cat'){
+    const q=quadBody(P,by,rl,3.6,1.6,1.1,'#c0895a','#8a5c38','#f0dcc0'),f=q.fx;
+    P(f-.2,q.top-.8,1.8,1.6,'#c0895a');P(f-.1,q.top-1.4,.5,.7,'#c0895a');P(f+1,q.top-1.4,.5,.7,'#c0895a');P(f+.8,q.top-.2,.35,.35,'#6ad04a');P(f+1.4,q.top+.3,.3,.3,'#e8708a');
+    P(q.x0-.5,q.top-1.6+Math.sin(t*4+id)*.4,.5,2.4,'#c0895a');P(q.x0+.8,q.top+.3,.4,1,'#8a5c38')
+  }else if(kind==='fox'){
+    const q=quadBody(P,by,rl,4.2,1.8,1.4,'#e0792a','#3a2a22','#f6ecd8'),f=q.fx;
+    P(f-.2,q.top-.5,2,1.6,'#e0792a');P(f+1.5,q.top+.3,1,.7,'#f6ecd8');P(f+2.3,q.top+.3,.4,.4,'#111');P(f,q.top-1.2,.5,.8,'#e0792a');P(f+1,q.top-1.2,.5,.8,'#e0792a');P(f+.9,q.top-.1,.3,.3,'#111');
+    P(q.x0-2.2,q.top+.1+Math.sin(t*5+id)*.4,2.4,1.1,'#e0792a');P(q.x0-2.6,q.top+.2+Math.sin(t*5+id)*.4,.6,.9,'#fff')
+  }else if(kind==='snake'){
+    for(let i=0;i<6;i++)P(-3.2+i*1.15,-1.1+Math.sin(t*(mv?9:3)+i*.8+id)*.45,1.25,.9,i%2?'#4f8a38':'#5fa044');
+    P(3.5,-1.5,1.5,1.1,'#6ab04a');P(4.4,-1.3,.3,.3,'#111');if(Math.sin(t*5+id)>.3)P(5,-1,.7,.2,'#d03030')
+  }else if(kind==='crocodile'){
+    P(-2.6+rl*.5,-.9,.9,.9,'#3f6a2e');P(-.6-rl*.5,-.9,.9,.9,'#3f6a2e');P(1.6+rl*.5,-.9,.9,.9,'#3f6a2e');
+    P(-4,-2.7+by,7.4,1.9,'#4f7a3a');P(-3.6,-1.1+by,6.6,.6,'#cfd8a0');P(-3.6,-3.2+by,.7,.5,'#3f6a2e');P(-2.2,-3.2+by,.7,.5,'#3f6a2e');P(-.8,-3.2+by,.7,.5,'#3f6a2e');
+    P(-7,-2.2+by+Math.sin(t*4+id)*.4,3.2,.9,'#4f7a3a');P(-8.3,-1.9+by+Math.sin(t*4+id)*.4,1.5,.6,'#3f6a2e');
+    P(3,-3+by,3.4,1.4,'#5a8a42');P(3.2,-1.7+by,3.2,.6,'#4a7a38');P(3.5,-1.9+by,.3,.3,'#fff');P(4.6,-1.9+by,.3,.3,'#fff');P(5.6,-1.9+by,.3,.3,'#fff');P(3.4,-3.6+by,.6,.6,'#e8d040')
+  }else if(kind==='crab'){
+    for(let i=0;i<3;i++){P(-1.8+i*.7+(i%2?rl*.3:-rl*.3),-.9,.35,.9,'#a82e1e');P(.8+i*.5+(i%2?-rl*.3:rl*.3),-.9,.35,.9,'#a82e1e')}
+    P(-1.7,-2.3+by,3.4,1.5,'#d8452e');P(-1.2,-2.7+by,2.4,.6,'#e8654a');
+    P(-3,-3.3+by+Math.sin(t*4+id)*.3,1.3,1.3,'#d8452e');P(1.7,-3.3+by-Math.sin(t*4+id)*.3,1.3,1.3,'#d8452e');P(-2.2,-2.6+by,.6,.5,'#d8452e');P(1.6,-2.6+by,.6,.5,'#d8452e');
+    P(-.9,-3.2+by,.35,.7,'#a82e1e');P(.5,-3.2+by,.35,.7,'#a82e1e');P(-.9,-3.4+by,.4,.4,'#fff');P(.5,-3.4+by,.4,.4,'#fff')
+  }else if(kind==='piranha'){
+    const bb=Math.sin(t*3+id)*.25;
+    P(-1.9,-2+bb,3.8,2,'#6a7a82');P(-1.4,-.9+bb,2.8,.8,'#d8452e');P(-3.2,-2.6+bb+Math.sin(t*9+id)*.5,1.4,3,'#55646c');P(-.4,-2.7+bb,1.3,.8,'#55646c');P(1.2,-1.8+bb,.5,.5,'#d02a2a');P(1.5,-.9+bb,1.2,.35,'#fff')
   }else if(kind==='rat'){
     P(-1.8+rl*.3,-1.9,3.6,1.6,'#8a8a90');P(-1.5,-2.3+by,2.6,.8,'#a0a0a8');P(1.4,-2.4+by,1.3,1.1,'#8a8a90');P(2.4,-2.1+by,.5,.5,'#2a2a2e');P(1.4,-3+by,.6,.7,'#d9a0a8');P(-3.4,-1.5,1.8,.4,'#d9a0a8');P(-1.2+rl*.4,-.5,.5,.5,'#6a6a70');P(.8-rl*.4,-.5,.5,.5,'#6a6a70')
   }else if(kind==='hamster'){
@@ -2989,7 +3099,10 @@ function render(ts){
   }
   /* brush cursor */
   if(S.hover&&['land','life','doom','plague'].includes(S.tool.cat)&&!['meteor','bolt','quake','tornado','flood','drought','volcano'].includes(S.tool.id)){
-    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(sx(S.hover.x),sy(S.hover.y),S.brush*z,0,6.3);ctx.stroke()}
+    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.5;ctx.beginPath();
+    const shp=S.tool.cat==='life'?(S.set.shape||'circle'):'circle',hx=sx(S.hover.x),hy=sy(S.hover.y);
+    if(shp==='square'){const q=S.brush*.7*z;ctx.rect(hx-q,hy-q,q*2,q*2)}else if(shp==='dot'){ctx.arc(hx,hy,Math.max(3,z*.5),0,6.3)}else ctx.arc(hx,hy,(S.tool.cat==='life'?S.brush*.7:S.brush)*z,0,6.3);
+    ctx.stroke()}
   ctx.restore();
   seasonOverlay(ts);
   {const dk=darkness();if(dk>.02){ctx.fillStyle='rgba(8,14,48,'+(dk*.45).toFixed(3)+')';ctx.fillRect(0,0,vw,vh)}
@@ -3012,7 +3125,8 @@ function seasonOverlay(ts){
 }
 
 /* ============ input ============ */
-const ptrs=new Map();let gesture=null,stroke=null,downInfo=null;
+const ptrs=new Map();let gesture=null,stroke=null,downInfo=null,holdTimer=null,holdPos=null;
+function stopHold(){if(holdTimer){clearInterval(holdTimer);holdTimer=null}}
 function evPos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 function applyAt(sx,sy,phase){
   const [wx,wy]=toWorld(sx,sy);S.hover={x:wx,y:wy};
@@ -3022,14 +3136,16 @@ function applyAt(sx,sy,phase){
 }
 cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);const p=evPos(e);ptrs.set(e.pointerId,p);
-  if(ptrs.size===2){const [a,b]=[...ptrs.values()];gesture={d:hyp(a[0]-b[0],a[1]-b[1]),mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,z:cam.z};stroke=null;downInfo=null;return}
+  if(ptrs.size===2){stopHold();const [a,b]=[...ptrs.values()];gesture={d:hyp(a[0]-b[0],a[1]-b[1]),mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,z:cam.z};stroke=null;downInfo=null;return}
   downInfo={x:p[0],y:p[1],t:performance.now(),moved:false,last:p};
   if(S.tool.id==='move'||S.tool.id==='inspect')return;
   stroke=new Set();applyAt(p[0],p[1],'down');
+  stopHold();holdPos=p;
+  if(S.tool.cat==='life'&&S.tool.id!=='bless'&&S.tool.id!=='curse'&&S.set.spawnHold!==false)holdTimer=setInterval(()=>{if(downInfo&&stroke&&holdPos)applyAt(holdPos[0],holdPos[1],'hold');else stopHold()},60);
 });
 cv.addEventListener('pointermove',e=>{
   const p=evPos(e);if(!ptrs.has(e.pointerId)){const [wx,wy]=toWorld(p[0],p[1]);S.hover={x:wx,y:wy};return}
-  ptrs.set(e.pointerId,p);
+  ptrs.set(e.pointerId,p);holdPos=p;
   if(ptrs.size===2&&gesture){
     const [a,b]=[...ptrs.values()],d=hyp(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
     const [wx,wy]=toWorld(gesture.mx,gesture.my);
@@ -3047,6 +3163,7 @@ cv.addEventListener('pointermove',e=>{
 function endPtr(e){
   const p=evPos(e);ptrs.delete(e.pointerId);
   if(ptrs.size<2)gesture=null;
+  if(ptrs.size===0)stopHold();
   if(downInfo&&ptrs.size===0){
     if(S.tool.id==='inspect'&&!downInfo.moved&&performance.now()-downInfo.t<500)inspectAt(p[0],p[1]);
     downInfo=null;stroke=null;
@@ -3070,7 +3187,7 @@ function inspectAt(sx,sy){
 /* ============ UI: tools ============ */
 const TOOLS={
  land:[['grass','Grass',{t:3}],['forest','Forest'],['desert','Desert'],['swamp','Swamp'],['tundra','Tundra'],['jungle','Jungle'],['meadow','Meadow'],['sand','Sand',{t:2}],['hill','Hills',{t:4}],['mountain','Mountain',{t:5}],['snow','Snow',{t:6}],['shallow','Shallows',{t:1}],['deep','Deep sea',{t:0}],['raise','Raise'],['lower','Lower'],['chop','Clear trees']],
- life:[['human','Human'],['elf','Elf'],['dwarf','Dwarf'],['orc','Orc'],['goblin','Goblin'],['halfling','Halfling'],['sheep','Sheep'],['deer','Deer'],['wolf','Wolf'],['bear','Bear'],['rat','Rat'],['hamster','Hamster'],['dragon','Dragon'],['fish','Fish'],['shark','Shark'],['bless','Bless'],['curse','Curse']],
+ life:[['human','Human'],['elf','Elf'],['dwarf','Dwarf'],['orc','Orc'],['goblin','Goblin'],['halfling','Halfling'],['sheep','Sheep'],['deer','Deer'],['cow','Cow'],['chicken','Chicken'],['rabbit','Rabbit'],['buffalo','Buffalo'],['rhino','Rhino'],['monkey','Monkey'],['turtle','Turtle'],['penguin','Penguin'],['dog','Dog'],['cat','Cat'],['fox','Fox'],['snake','Snake'],['crab','Crab'],['crocodile','Crocodile'],['piranha','Piranha'],['wolf','Wolf'],['bear','Bear'],['rat','Rat'],['hamster','Hamster'],['dragon','Dragon'],['fish','Fish'],['shark','Shark'],['bless','Bless'],['curse','Curse']],
  plague:[['spore','Spore'],['parasite','Parasite'],['meat','Meat'],['antidote','Antidote'],['remover','Remover'],['flame','Flamer'],['bless','Bless'],['curse','Curse']],
  doom:[['meteor','Meteor'],['bolt','Lightning'],['fire','Fire'],['quake','Quake'],['tornado','Tornado'],['flood','Flood'],['drought','Drought'],['plague','Plague'],['smite','Smite'],['volcano','Volcano']]
 };
@@ -3097,7 +3214,7 @@ function icon(id,cat){
     R(0,0,20,20,'#2a3640');
     if(id==='curse'){R(5,4,10,9,'#cfc6e8');R(7,7,2,2,'#2a1a3a');R(11,7,2,2,'#2a1a3a');R(8,11,4,2,'#2a1a3a');R(6,13,8,3,'#cfc6e8');R(2,2,3,3,'#9a4fd0');R(15,3,3,3,'#9a4fd0')}
     else if(id==='bless'){R(8,3,4,14,'#ffe58a');R(3,8,14,4,'#ffe58a');R(9,4,2,12,'#fff6c8');R(4,9,12,2,'#fff6c8')}
-    else drawSprite(g,id,10,18,2.4,{s:SP[id].hu?.62:id==='dragon'?.42:id==='bear'?.6:id==='fish'||id==='shark'?1:.78,role:'civ',g:(id.length%2?'m':'f'),anim:'idle',t:0.3,f:1,id:id.length});
+    else drawSprite(g,id,10,18,2.4,{s:SP[id].hu?.62:id==='dragon'?.42:id==='bear'||id==='buffalo'||id==='rhino'?.6:id==='crocodile'?.45:id==='fish'||id==='shark'||id==='piranha'?1:id==='chicken'||id==='rabbit'||id==='cat'||id==='crab'||id==='penguin'?1.1:.78,role:'civ',g:(id.length%2?'m':'f'),anim:'idle',t:0.3,f:1,id:id.length});
   }else if(cat==='plague'){
     R(0,0,20,20,'#2a3640');
     if(id==='bless'||id==='curse')return icon(id,'life');
@@ -3140,8 +3257,12 @@ function showTab(tab){
 function selectTool(cat,id,extra){S.tool={cat,id,...(extra||{})};markTool()}
 function markTool(){
   toolsEl.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',S.tool.cat===S.tab&&b.dataset.id===S.tool.id));
-  $('#tMove').classList.toggle('on',S.tool.id==='move');$('#tInsp').classList.toggle('on',S.tool.id==='inspect');
+  $('#tMove').classList.toggle('on',S.tool.id==='move');$('#tInsp').classList.toggle('on',S.tool.id==='inspect');markSpawn();
 }
+const SHAPES=['circle','square','dot'],SHI={circle:'\u25CF',square:'\u25A0',dot:'\u00B7'};
+function markSpawn(){$('#tHold').classList.toggle('on',S.set.spawnHold!==false);$('#tHold').textContent=S.set.spawnHold!==false?'Hold':'Tap';$('#tShape').textContent=SHI[S.set.shape||'circle']||SHI.circle}
+$('#tHold').onclick=()=>{S.set.spawnHold=S.set.spawnHold===false;saveSettings();markSpawn();log(S.set.spawnHold?'Hold: keeps spawning while you hold.':'Tap: one spawn per tap.','')};
+$('#tShape').onclick=()=>{const i=SHAPES.indexOf(S.set.shape||'circle');S.set.shape=SHAPES[(i+1)%3];saveSettings();markSpawn();log('Spawn brush: '+S.set.shape+'.','')};
 $('#tMove').onclick=()=>{S.tool={cat:'realm',id:'move'};markTool()};
 $('#tInsp').onclick=()=>{S.tool={cat:'realm',id:'inspect'};markTool()};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
@@ -3244,7 +3365,7 @@ function renderKingdom(first){
   else{const king=getKing(k);sheetEl.querySelectorAll('[data-law]').forEach(i=>{i.checked=!!k.laws[i.dataset.law]})}
 }
 function renderStats(){
-  const rows=['human','elf','dwarf','orc','goblin','halfling','sheep','deer','wolf','bear','rat','hamster','dragon','fish','shark'].map(kd=>{
+  const rows=['human','elf','dwarf','orc','goblin','halfling','sheep','deer','cow','chicken','rabbit','buffalo','rhino','monkey','turtle','penguin','dog','cat','fox','snake','crab','crocodile','piranha','wolf','bear','rat','hamster','dragon','fish','shark'].map(kd=>{
     const l=S.creatures.filter(c=>!c.dead&&c.kind===kd),n=l.length;
     const hp=n?l.reduce((s,c)=>s+c.maxHp,0)/n:0,sz=n?l.reduce((s,c)=>s+c.size,0)/n:0,g=n?Math.max(...l.map(c=>c.gen)):0;
     return `<tr><td>${SP[kd].label}</td><td>${n}</td><td>${n?Math.round(hp):'–'}</td><td>${n?sz.toFixed(2):'–'}</td><td>${n?g:'–'}</td></tr>`;

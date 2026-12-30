@@ -1,12 +1,12 @@
 /* ================= AD CONFIG: the only place to edit IDs ================= */
 const AD_CONFIG = {
-  LIVE: false, // false = Google test ads (isTesting: true). Set true only after pasting BOTH real IDs.
+  LIVE: true, // false = Google test ads (isTesting: true). Set true only after pasting BOTH real IDs.
 
   TEST_APP_ID: 'ca-app-pub-3940256099942544~3347511713',
   TEST_REWARDED_ID: 'ca-app-pub-3940256099942544/5224354917',
 
-  REAL_APP_ID: 'ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY',      // <<< PASTE REAL ID HERE (App ID, has a ~)
-  REAL_REWARDED_ID: 'ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ', // <<< PASTE REAL ID HERE (Rewarded unit, has a /)
+  REAL_APP_ID: 'ca-app-pub-9195994664720455~2088945311',      // Tiny Gods App ID (reused). Replace with a Grid Burst App ID when you have one
+  REAL_REWARDED_ID: 'ca-app-pub-9195994664720455/4279084252', // Tiny Gods rewarded unit (reused). Replace with a Grid Burst rewarded unit
 };
 /* ========================================================================= */
 

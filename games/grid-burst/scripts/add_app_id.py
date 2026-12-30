@@ -1,5 +1,5 @@
 import os, re
-app_id = os.environ.get("ADMOB_APP_ID") or "ca-app-pub-3940256099942544~3347511713"  # Google TEST app id until you add real Grid Burst ids
+app_id = os.environ.get("ADMOB_APP_ID") or "ca-app-pub-9195994664720455~2088945311"  # Tiny Gods App ID (reused for now)
 p = "android/app/src/main/AndroidManifest.xml"
 s = open(p, encoding="utf-8").read()
 if "com.google.android.gms.ads.APPLICATION_ID" not in s:
